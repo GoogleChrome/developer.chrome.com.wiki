@@ -1,0 +1,1 @@
+Please see [web.dev's section on Netlify](https://github.com/GoogleChrome/web.dev/wiki/Netlify).
