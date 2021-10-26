@@ -21,7 +21,7 @@ The ".d.ts" file is generated itself by [chrome-types](https://github.com/Google
 - We data gets read by "chromeApiNamespaces.js" which groups types for a namespace (e.g., Events, Types and so on)
 - This is rendered by "render-type.njk" and friends
 
-### Flattening Types
+### Flat Declarations
 
 #### Methods
 
@@ -59,4 +59,31 @@ This makes no sense for JS—optional parameters to the left of non-optional par
 Additionally, if `callback` is specified, it'll be called when the action is done.
 If it's _not_ specified, then the result will arrive via `Promise`.
 
-**We merge this method back into one**, and aggregate its parameters into a single list.
+**We merge this method back into one** (deleting its signatures, but creating the "_method" helper), and aggregate its parameters into a single list.
+
+#### Types
+
+TypeDoc generates a few subtly different approaches to types that have properties: this includes interfaces, classes, and namespaces.
+We unify these under a helper "_type", which itself contains "properties".
+This lets us treat these objects largely the same way when rendering.
+
+#### Feature Information
+
+Many nodes in the definition file contain @-tags describing availability and requirement data.
+For example, the `declarativeWebRequest` namespace has:
+
+```js
+/**
+ * @beta
+ * @chrome-permission declarativeWebRequest
+ * @chrome-channel beta
+ * @chrome-max-manifest MV2
+ */
+export namespace declarativeWebRequest {
+}
+```
+
+Rather than traversing through @-tags when rendering, each node has an `FeatureInfo` added under the "_feature" property.
+This contains channel requirements and other notes parsed from these tags.
+
+The source doesn't explicitly annotate all sub-nodes (e.g., `declarativeWebRequest.FilterResponseCookie` is not also marked as "beta", but we imply it in the source code).
