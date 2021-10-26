@@ -9,3 +9,4 @@ However, there are a few differences outlined below.
 1. [[Imgix]]
 1. [[Algolia]]
 1. [[Percy]]
+1. [[Types]] (i.e., parsing and rendering types for Chrome Extensions)
