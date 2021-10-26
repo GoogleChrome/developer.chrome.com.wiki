@@ -123,4 +123,8 @@ This is a reasonably awkward resolution step and involves us indexing all nodes 
 
 (i.e., "namespace-reference.njk" and "render-type.njk".)
 
-These files are somewhat long but hopefully self-explanatory. Each namespace page renders a number of groups of types (e.g., Events, Properties)
+These files are somewhat long but hopefully self-explanatory.
+Each namespace page renders a number of groups of types (e.g., Events, Properties) as first a summary section (for navigation), and then as their whole contents.
+
+We walk the tree of our flattened types to render top-level versions and nest into things like their method parameters (under "_method") or object properties (under "_type").
+There's a number of methods to render e.g., short hint versions of types to be used in function signatures and so on.
