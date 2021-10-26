@@ -21,3 +21,42 @@ The ".d.ts" file is generated itself by [chrome-types](https://github.com/Google
 - We data gets read by "chromeApiNamespaces.js" which groups types for a namespace (e.g., Events, Types and so on)
 - This is rendered by "render-type.njk" and friends
 
+### Flattening Types
+
+#### Methods
+
+Chrome's types often have several _signatures_ for the same method because of two issues in Chrome's source:
+
+1. There's often early-optional parameters
+2. Many methods support returning their result via `callback` or returned `Promise`
+
+One example is `chrome.tabs.setZoom`:
+
+```js
+function setZoom(
+  tabId: number,
+  zoomFactor: number,
+): Promise<void>;
+
+function setZoom(
+  zoomFactor: number,
+): Promise<void>;
+
+function setZoom(
+  tabId: number,
+  zoomFactor: number,
+  callback?: () => void,
+): void;
+
+function setZoom(
+  zoomFactor: number,
+  callback?: () => void,
+): void;
+```
+
+In the source, `tabId` is an optional parameter, but `zoomFactor` is not.
+This makes no sense for JS—optional parameters to the left of non-optional parameters can't really be expressed in TypeScript definition files—so we generate multiple possible signatures.
+Additionally, if `callback` is specified, it'll be called when the action is done.
+If it's _not_ specified, then the result will arrive via `Promise`.
+
+**We merge this method back into one**, and aggregate its parameters into a single list.
