@@ -32,7 +32,7 @@ Chrome's types often have several _signatures_ for the same method because of tw
 
 One example is `chrome.tabs.setZoom`:
 
-```js
+```ts
 function setZoom(
   tabId: number,
   zoomFactor: number,
@@ -61,18 +61,41 @@ If it's _not_ specified, then the result will arrive via `Promise`.
 
 **We merge this method back into one** (deleting its signatures, but creating the "_method" helper), and aggregate its parameters into a single list.
 
-#### Types
+#### Simplifying object-like declarations
 
 TypeDoc generates a few subtly different approaches to types that have properties: this includes interfaces, classes, and namespaces.
 We unify these under a helper "_type", which itself contains "properties".
 This lets us treat these objects largely the same way when rendering.
+
+#### Events
+
+Chrome has a concept of "events", but these are really just properties that are of type `chrome.events.Event`, e.g.:
+
+```ts
+/**
+ * Fired when a new resource is added to the inspected page.
+ */
+export const onResourceAdded: events.Event<(
+  resource: Resource,
+) => void>;
+```
+
+This creates something that can be used by developers as `onResourceAdded.addListener(() => ...` and so on.
+The template type defines the callback type.
+
+We treat these as both methods _and_ events, adding "_method" (describing the `addListener` method, _not_ the callback) and "_event" (so the rendering code can special-case it).
+In the documentation, they're grouped seperately and have hints about usage.
+
+There's two special event types: there's also events that inherit from `ChromeCustomEvent` (these just accept _more_ parameters to `addListener`), and _declarative_ events, which have no callback at all (they use the special TypeScript type `never` for the callback).
+The latter generates "_event" but not "_method", and describe the _rules_ and _conditions_ under which they're enacted.
+This is only used in a small number of APIs.
 
 #### Feature Information
 
 Many nodes in the definition file contain @-tags describing availability and requirement data.
 For example, the `declarativeWebRequest` namespace has:
 
-```js
+```ts
 /**
  * @beta
  * @chrome-permission declarativeWebRequest
@@ -80,6 +103,7 @@ For example, the `declarativeWebRequest` namespace has:
  * @chrome-max-manifest MV2
  */
 export namespace declarativeWebRequest {
+  // ...
 }
 ```
 
@@ -87,3 +111,16 @@ Rather than traversing through @-tags when rendering, each node has an `FeatureI
 This contains channel requirements and other notes parsed from these tags.
 
 The source doesn't explicitly annotate all sub-nodes (e.g., `declarativeWebRequest.FilterResponseCookie` is not also marked as "beta", but we imply it in the source code).
+
+### Page Hrefs and IDs
+
+We annotate every node with the #-id that it will end up with when rendered, and the page it is likely contained within.
+
+This is used to resolve `ReferenceType` types, and we annotate _those_ nodes with the href that they should link to (under "_href").
+This is a reasonably awkward resolution step and involves us indexing all nodes as part of "dts-parse.js".
+
+### Rendering Code
+
+(i.e., "namespace-reference.njk" and "render-type.njk".)
+
+These files are somewhat long but hopefully self-explanatory. Each namespace page renders a number of groups of types (e.g., Events, Properties)
