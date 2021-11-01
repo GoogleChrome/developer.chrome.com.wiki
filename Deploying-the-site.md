@@ -1,5 +1,5 @@
 developer.chrome.com is hosted on App Engine under the `chrome-apps-doc` project.
-(You can access the deployed site [directly](https://chrome-apps-doc.appspot.com/ if you want.)
+(You can access the deployed site [directly](https://chrome-apps-doc.appspot.com/) if you want.)
 
 The choice of App Engine is largely dictated by internal Google requirements: the subdirectories [/devsummit/](https://developer.chrome.com/devsummit/) and [/origintrials/](https://developer.chrome.com/origintrials/) are routed to different App Engine projects, configured in a way that is unique to Google internal Cloud projcts.
 
