@@ -9,3 +9,16 @@ This includes the automated fashion in which builds are undertaken.
 You can deploy builds manually, but unless you disable the tasks set up in Cloud Scheduler (which eventually trigger Cloud Builds), then your work will get overwritten every hour or so.
 
 Algolia works roughly the same way, generating "dist/algolia.json" which is read and indexed as part of the build.
+
+## Excluding files from a deploy - .gcloudignore
+
+We use .gcloudignore file to make the number of files included in a deploy as small as possible.
+
+Files that need to be **always included** in the deploy are:
+* `/dist` => the  static site 
+* `/server` => GAE server
+* modules and configs needed to render an 11ty page on demand (used in the /render handler):
+  * `/site`, apart from static .md, .html files and images
+  * `.eleventy` 
+  * `/external/data`
+
